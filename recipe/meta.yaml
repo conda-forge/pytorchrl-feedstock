@@ -32,7 +32,7 @@ requirements:
   run:
     - pyvers >=0.2.3
     - python
-    - pytorch >=2.1.0
+    - pytorch >=2.11.0
     - numpy
     - packaging
     - cloudpickle
@@ -44,6 +44,7 @@ test:
     - torchrl
   commands:
     - pip check
+    - python -c "import importlib.metadata as m; assert m.version('torchrl') == '{{ version }}', m.version('torchrl')"
   requires:
     - pip
 
