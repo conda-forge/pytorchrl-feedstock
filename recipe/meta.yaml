@@ -1,5 +1,5 @@
 {% set name = "pytorchrl" %}
-{% set version = "0.14.1" %}
+{% set version = "0.15.0" %}
 
 package:
   name: {{ name|lower }}
@@ -7,13 +7,16 @@ package:
 
 source:
   url: https://github.com/pytorch/rl/archive/v{{ version }}.tar.gz
-  sha256: 3ed46f60dec7b2f17dcafccbee1edd477a01d03cdd9afc928b3f27bc6fc39187
+  sha256: 6b19f76ddb04d180cdf48d2038223027f2b76b328d88110c7b0b0ed6a33bf5df
 
 build:
   script:
+    # The sources have no git metadata of their own, so upstream would otherwise append the sha of
+    # the enclosing feedstock repository to the version.
+    - export SETUPTOOLS_SCM_PRETEND_VERSION={{ version }}  # [unix]
+    - set SETUPTOOLS_SCM_PRETEND_VERSION={{ version }}  # [win]
     - {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
   number: 0
-  skip: true  # [win]
   rpaths:
     - lib
     - {{ SP_DIR }}/torch/lib
@@ -33,11 +36,11 @@ requirements:
   run:
     - pyvers >=0.2.3
     - python
-    - pytorch >=2.1.0
+    - pytorch >=2.11.0
     - numpy
     - packaging
     - cloudpickle
-    - tensordict >=0.14.2,<0.15.0
+    - tensordict >=0.15.2,<0.16.0
     - hoptorch >=0.1.4
 
 test:
@@ -45,6 +48,7 @@ test:
     - torchrl
   commands:
     - pip check
+    - python -c "import importlib.metadata as m; assert m.version('torchrl') == '{{ version }}', m.version('torchrl')"
   requires:
     - pip
 
