@@ -11,6 +11,10 @@ source:
 
 build:
   script:
+    # The sources have no git metadata of their own, so upstream would otherwise append the sha of
+    # the enclosing feedstock repository to the version.
+    - export SETUPTOOLS_SCM_PRETEND_VERSION={{ version }}  # [unix]
+    - set SETUPTOOLS_SCM_PRETEND_VERSION={{ version }}  # [win]
     - {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
   number: 0
   rpaths:
